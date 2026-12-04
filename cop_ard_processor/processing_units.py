@@ -48,6 +48,7 @@ from eopf.computing import EOProcessingUnit
 from cop_ard_processor.breakpoints import resumable_breakpoint
 from cop_ard_processor.preflight import PreflightError, run_preflight
 from cop_ard_processor.utils import (
+    _extract_reference_history,
     _get_slcs_path,
     _is_multiburst,
     _json_safe,
@@ -759,8 +760,8 @@ class Coregistration(EOProcessingUnit):
 
         logger.debug(f"frequency offset: {frequency_offset}")
         logger.debug(f"bandwidth: {bandwidth}")
-
         # 5. Setup working directories and ADFs
+        current_reference = None
         working_directory_reference_db_static, working_directory_reference_db_dynamic, storage_options_static = (
             get_wdir_static(adfs)
         )
@@ -869,7 +870,7 @@ class Coregistration(EOProcessingUnit):
         # 9. Image matching refinement block
         if do_image_matching:
             logger.info("Executing image matching step...")
-            slcs = finalize_coreg(
+            slcs, current_reference = finalize_coreg(
                 slcs=slcs,
                 working_directory=working_directory_reference_db_dynamic,
                 reference_id=reference_id,
@@ -942,7 +943,7 @@ class Coregistration(EOProcessingUnit):
         # 10. Split spectrum block
         if do_split_spectrum:
             logger.info("Executing split-spectrum step...")
-            slcs = finalize_coreg(
+            slcs, current_reference = finalize_coreg(
                 slcs=slcs,
                 working_directory=working_directory_reference_db_dynamic,
                 reference_id=reference_id,
@@ -974,7 +975,7 @@ class Coregistration(EOProcessingUnit):
         # 11. Enhanced Spectral Diversity (ESD) block
         if do_esd:
             logger.info("Executing ESD step...")
-            slcs = finalize_coreg(
+            slcs, current_reference = finalize_coreg(
                 slcs=slcs,
                 working_directory=working_directory_reference_db_dynamic,
                 reference_id=reference_id,
@@ -1001,6 +1002,9 @@ class Coregistration(EOProcessingUnit):
         facility = kwargs.get("facility", config.get("Global", {}).get("facility", "ESA-Copernicus Ground Segment"))
 
         execution_parameters["coregistration_polynomials"] = slcs.attrs["coregistration_polynomials"]
+        if current_reference is not None:
+            execution_parameters.update(_extract_reference_history(current_reference, include_last_acquisition=True))
+
         coreg_step = {
             "processor": "COP ARD Coregistration Unit",
             "version": getattr(self, "version", "0.0.1"),
@@ -1145,7 +1149,8 @@ class ReferenceUpdate(EOProcessingUnit):
             save_metrics=False,
             reference_id=reference_id,
         )
-
+        # 7. Append reference dates to execution parameters for processing history
+        execution_parameters.update(_extract_reference_history(current_reference))
         # 8. Register step metadata in EOPF processing history
         current_time = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
         facility = kwargs.get("facility", config.get("Global", {}).get("facility", "ESA-Copernicus Ground Segment"))
@@ -1292,7 +1297,8 @@ class CMLP(EOProcessingUnit):
             reference_id=reference_id,
         )
 
-        logger.debug(f"stable_reference: {stable_references}")
+        # 7. Append reference dates to execution parameters for processing history
+        execution_parameters.update(_extract_reference_history(current_reference))
 
         # 8. Register step metadata in EOPF processing history
         current_time = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
