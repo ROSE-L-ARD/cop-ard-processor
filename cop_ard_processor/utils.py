@@ -408,6 +408,7 @@ def _extract_reference_history(current_reference, include_last_acquisition: bool
     """Extract per-burst current and stable reference acquisition IDs from current_reference metadata."""
 
     def _parse_node(cstack) -> tuple[list[str], list[str]]:
+        """Parse current and stable reference acquisition IDs from a cstack node."""
         ref_hist = cstack.attrs.get("processing_history", {})
         current_ids = {str(x) for x in ref_hist.get("current_reference", [])}
         if include_last_acquisition:
