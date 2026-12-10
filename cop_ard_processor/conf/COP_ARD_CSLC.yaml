@@ -319,6 +319,10 @@ attributes:
           cslc_status: {}
           providers: {}
           coregistration_polynomials: {}
+          current_reference_ids:
+            optional: true
+          stable_reference_ids:
+            optional: true
   stac_discovery:
     type: {}
     stac_version: {}

@@ -402,3 +402,41 @@ def log_processing_parameters(
     # Render formatted multiline string
     formatted_json = json.dumps(display_dict, indent=2, default=str)
     logger.debug(f"[{unit_name}] Execution parameters:\n{formatted_json}")
+
+
+def _extract_reference_history(current_reference, include_last_acquisition: bool = False) -> dict:
+    """Extract per-burst current and stable reference acquisition IDs from current_reference metadata."""
+
+    def _parse_node(cstack) -> tuple[list[str], list[str]]:
+        """Parse current and stable reference acquisition IDs from a cstack node."""
+        ref_hist = cstack.attrs.get("processing_history", {})
+        current_ids = {str(x) for x in ref_hist.get("current_reference", [])}
+        if include_last_acquisition:
+            last_acq_id = ref_hist.get("last_acquisition_id")
+            if last_acq_id is None and "acquisition_date" in cstack.coords:
+                last_acq = cstack.acquisition_date.values
+                last_acq_id = str(last_acq.item() if np.ndim(last_acq) == 0 else last_acq[0])
+            if last_acq_id is not None:
+                current_ids.add(str(last_acq_id))
+        stable_ids = {str(x) for x in ref_hist.get("stable_reference", [])}
+        return sorted(current_ids), sorted(stable_ids)
+
+    multiburst = "bursts" in current_reference
+    if not multiburst:
+        current_ids, stable_ids = _parse_node(current_reference.measurements.cstack)
+        return {
+            "current_reference_ids": current_ids,
+            "stable_reference_ids": stable_ids,
+        }
+
+    current_ref_by_burst: dict[str, list[str]] = {}
+    stable_ref_by_burst: dict[str, list[str]] = {}
+    for burst_id, node in current_reference.bursts.items():
+        current_ids, stable_ids = _parse_node(node.measurements.cstack)
+        current_ref_by_burst[burst_id] = current_ids
+        stable_ref_by_burst[burst_id] = stable_ids
+
+    return {
+        "current_reference_ids": current_ref_by_burst,
+        "stable_reference_ids": stable_ref_by_burst,
+    }

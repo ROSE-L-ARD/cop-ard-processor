@@ -340,6 +340,10 @@ attributes:
           cslc_status: {}
           providers: {}
           coregistration_polynomials: {}
+          current_reference_ids:
+            optional: true
+          stable_reference_ids:
+            optional: true
 
       LIST4:
         processor: {}
@@ -357,6 +361,8 @@ attributes:
           stable_interval_days: {}
           max_past_stable_history: {}
           enable_dask: {}
+          current_reference_ids: {}
+          stable_reference_ids: {}
 
       LIST5:
         processor: {}

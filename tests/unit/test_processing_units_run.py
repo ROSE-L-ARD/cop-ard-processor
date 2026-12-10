@@ -314,6 +314,7 @@ def test_coregistration_run_base(
     mock_update_coreg.assert_called_once()
 
 
+@patch("cop_ard_processor.processing_units._extract_reference_history", return_value={})
 @patch("cop_ard_processor.processing_units.run_preflight", return_value=[])
 @patch("cop_ard_processor.processing_units.get_config")
 @patch("cop_ard_processor.processing_units.extract_orbits")
@@ -339,6 +340,7 @@ def test_coregistration_run_full(
     mock_extract_orbits,
     mock_get_config,
     mock_preflight,
+    mock_extract_ref_history,
     mock_config,
     mock_slcs_tree,
     adfs_mapping,
@@ -352,7 +354,7 @@ def test_coregistration_run_full(
 
     mock_tree = xr.DataTree()
     mock_stack_coreg.return_value = mock_tree
-    mock_finalize_coreg.return_value = mock_tree
+    mock_finalize_coreg.return_value = (mock_tree, mock_tree)
     mock_split_spectrum.return_value = mock_tree
     mock_stack_esd.return_value = mock_tree
     mock_update_coreg.return_value = (mock_tree, mock_tree)
@@ -386,6 +388,7 @@ def test_coregistration_run_full(
     mock_stack_esd.assert_called_once()
 
 
+@patch("cop_ard_processor.processing_units._extract_reference_history", return_value={})
 @patch("cop_ard_processor.processing_units.run_preflight", return_value=[])
 @patch("cop_ard_processor.processing_units.get_config")
 @patch("cop_ard_processor.processing_units.stack_cmlp")
@@ -397,6 +400,7 @@ def test_reference_update_run(
     mock_stack_cmlp,
     mock_get_config,
     mock_preflight,
+    mock_extract_ref_history,
     mock_config,
     mock_slcs_tree,
     adfs_mapping,
@@ -415,6 +419,7 @@ def test_reference_update_run(
     mock_stack_cmlp.assert_called_once()
 
 
+@patch("cop_ard_processor.processing_units._extract_reference_history", return_value={})
 @patch("cop_ard_processor.processing_units.run_preflight", return_value=[])
 @patch("cop_ard_processor.processing_units.get_config")
 @patch("cop_ard_processor.processing_units.stack_cmlp")
@@ -426,13 +431,14 @@ def test_cmlp_run(
     mock_stack_cmlp,
     mock_get_config,
     mock_preflight,
+    mock_extract_ref_history,
     mock_config,
     mock_slcs_tree,
     adfs_mapping,
 ):
     """Test CMLP unit execution."""
     mock_get_config.return_value = mock_config
-    mock_stack_cmlp.return_value = (xr.DataTree(), xr.Dataset(), xr.Dataset())
+    mock_stack_cmlp.return_value = (xr.DataTree(), xr.DataTree(), xr.DataTree())
 
     unit = CMLP()
     result = unit.run(inputs={"slcs": mock_slcs_tree}, adfs=adfs_mapping)

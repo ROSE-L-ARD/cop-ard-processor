@@ -107,7 +107,8 @@ def check_attributes(
                         errors.append(err)
                         logger.error(err)
 
-        if not has_list_keys and isinstance(value, dict) and value:
+        nested_keys = {k for k in value if k not in ("optional", "size")} if isinstance(value, dict) else set()
+        if not has_list_keys and nested_keys:
             if not isinstance(attrs[key], dict):
                 err = (
                     f"Incorrect type for attribute key '{current_path}': expected dict, got {type(attrs[key]).__name__}"
