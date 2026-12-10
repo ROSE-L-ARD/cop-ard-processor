@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = "==3.13.*"
 resolution-markers = [
     "platform_machine == 'ARM64' and sys_platform == 'win32'",
@@ -707,7 +707,7 @@ wheels = [
 [[package]]
 name = "cop-ard-app"
 version = "0.0.1"
-source = { git = "https://github.com/ROSE-L-ARD/cop-ard-app.git#13068416d9d959b1fcaeae66657127297276dd5e" }
+source = { git = "https://github.com/ROSE-L-ARD/cop-ard-app.git#203391e00ed7bdcc6826650cd9d00f2c23d2e16d" }
 dependencies = [
     { name = "cop-ard-core" },
     { name = "dask" },
@@ -717,7 +717,7 @@ dependencies = [
 [[package]]
 name = "cop-ard-core"
 version = "0.0.1"
-source = { git = "https://github.com/ROSE-L-ARD/cop-ard-core.git#136b406915178cbf501e897d631ed83cc5081115" }
+source = { git = "https://github.com/ROSE-L-ARD/cop-ard-core.git#54d474e080c703c5f806b19e7e97b8d47c914b5b" }
 dependencies = [
     { name = "astropy" },
     { name = "dask" },
