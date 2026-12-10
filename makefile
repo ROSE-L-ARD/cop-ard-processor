@@ -90,6 +90,7 @@ fix-alerts:
 cslc-qualification-notebook:
 	uv venv --python 3.12 .venv-qual --clear
 	uv pip install --python .venv-qual -r notebooks/scripts/cslc_qualification.txt
+	.venv-qual/bin/python notebooks/scripts/patch_sct_etad.py
 	. .venv-qual/bin/activate
 	
 html:
